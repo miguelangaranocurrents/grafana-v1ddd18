@@ -155,7 +155,10 @@ function reduceSeriesToRows(
     // For reduced fields, we don't know the type until we see the value
     for (const f of fields) {
       if (f.type === FieldType.other) {
-        const t = guessFieldTypeForField(f);
+        // A reduced column can mix values from text and numeric source fields, so a number
+        // anywhere in the column makes it numeric rather than relying on the first value alone.
+        const hasNumber = f.values.some((v) => typeof v === 'number' && !Number.isNaN(v));
+        const t = hasNumber ? FieldType.number : guessFieldTypeForField(f);
         if (t) {
           f.type = t;
         }
